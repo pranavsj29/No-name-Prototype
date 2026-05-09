@@ -1,19 +1,29 @@
 # No name Prototype
 
-Early-stage prototype repository. Application source and tooling are not checked in yet; use this README as a landing page and expand it as the project grows.
+Early-stage prototype repository. The Angular application lives in the `web` folder.
 
 ## Prerequisites
 
-Add runtime and toolchain requirements here (for example Node.js, Python, or Docker versions).
+- [Node.js](https://nodejs.org/) (LTS recommended; this project was generated with Node 26.x)
+- npm (bundled with Node.js)
 
 ## Setup
 
 1. Clone the repository.
-2. Install dependencies and configure environment variables once those files exist.
+2. Install dependencies:
+
+```bash
+cd web
+npm install
+```
 
 ## Running locally
 
-Document dev servers, build commands, and tests after they are defined.
+From `web`:
+
+- **Development server:** `npm start` — opens [http://localhost:4200/](http://localhost:4200/)
+- **Production build:** `npm run build` — output in `web/dist/web`
+- **Tests:** `npm test`
 
 ## Contributing
 
