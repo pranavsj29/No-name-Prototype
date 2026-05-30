@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+
+import { ShellComponent } from './layout/shell/shell.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  imports: [ShellComponent],
+  template: `<app-shell />`,
 })
-export class App {
-  readonly title = 'web';
-}
+export class App {}

@@ -1,0 +1,12 @@
+<aside class="panel info-panel">
+  <h2>{{ title() }}</h2>
+  <p class="hint">{{ hint() }}</p>
+  <ul class="model-list">
+    @for (model of models(); track model.id) {
+      <li [class.active]="model.id === activeModelId()">
+        <strong>{{ model.name }}</strong>
+        <span>{{ model.format }} · {{ model.size }}</span>
+      </li>
+    }
+  </ul>
+</aside>

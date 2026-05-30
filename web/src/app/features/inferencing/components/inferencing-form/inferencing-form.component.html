@@ -1,0 +1,67 @@
+@if (form$ | async; as form) {
+  <section class="page">
+    <app-page-header
+      eyebrow="3. Inferencing"
+      title="Inferencing & Deployment"
+      subtitle="Deploy a trained GGUF model through the agent to Azure or local Docker Compose."
+    />
+
+    <div class="page-grid">
+      <form class="panel" (ngSubmit)="submit()">
+        <h2>Deployment</h2>
+
+        @if (models$ | async; as models) {
+          <app-model-selector
+            label="Model to deploy"
+            name="model"
+            [models]="models"
+            [selectedId]="form.selectedModelId"
+            (selectedIdChange)="onModelChange($event)"
+          />
+        }
+
+        @if (selectedModel$ | async; as model) {
+          <app-model-card [model]="model" />
+        }
+
+        <fieldset class="target-group">
+          <legend>Deployment target</legend>
+          <label class="radio-card">
+            <input
+              type="radio"
+              name="target"
+              value="azure"
+              [ngModel]="form.deploymentTarget"
+              (ngModelChange)="onTargetChange($event)"
+            />
+            <div>
+              <strong>Azure</strong>
+              <span>Provisioned via Terraform through the agent.</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input
+              type="radio"
+              name="target"
+              value="local"
+              [ngModel]="form.deploymentTarget"
+              (ngModelChange)="onTargetChange($event)"
+            />
+            <div>
+              <strong>Local system</strong>
+              <span>Deployment YAML / Docker Compose stack.</span>
+            </div>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="primary" [disabled]="(isSubmitting$ | async) ?? false">
+          {{ (isSubmitting$ | async) ? 'Deploying…' : 'Deploy for inferencing' }}
+        </button>
+
+        <app-status-banner [message]="statusMessage$ | async" [isError]="(statusError$ | async) ?? false" />
+      </form>
+
+      <app-pipeline-panel />
+    </div>
+  </section>
+}

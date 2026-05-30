@@ -1,0 +1,8 @@
+<div class="model-card" [class.teacher]="variant() === 'teacher'" [class.student]="variant() === 'student'">
+  <div class="model-card-header">
+    <strong>{{ model().name }}</strong>
+    <span class="badge">{{ model().format }}</span>
+  </div>
+  <p>{{ model().description }}</p>
+  <span class="meta">{{ model().size }}</span>
+</div>

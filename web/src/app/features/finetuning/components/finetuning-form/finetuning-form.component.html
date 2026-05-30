@@ -1,0 +1,58 @@
+@if (form$ | async; as form) {
+  <section class="page">
+    <app-page-header
+      eyebrow="1. Finetuning"
+      title="Finetuning"
+      subtitle="Choose a base model and supply truth data for the Python Docker worker."
+    />
+
+    <div class="page-grid">
+      <form class="panel" (ngSubmit)="submit()">
+        <h2>Configuration</h2>
+
+        @if (models$ | async; as models) {
+          <app-model-selector
+            label="Model"
+            name="model"
+            [models]="models"
+            [selectedId]="form.selectedModelId"
+            (selectedIdChange)="onModelChange($event)"
+          />
+        }
+
+        @if (selectedModel$ | async; as model) {
+          <app-model-card [model]="model" />
+        }
+
+        <label class="field">
+          <span>Truth data path</span>
+          <input
+            type="text"
+            placeholder="/data/training/truth-dataset.jsonl"
+            [ngModel]="form.truthDataPath"
+            (ngModelChange)="onTruthDataPathChange($event)"
+            name="truthDataPath"
+          />
+        </label>
+
+        <label class="field file-field">
+          <span>Upload truth data</span>
+          <input type="file" accept=".json,.jsonl,.csv,.txt,.parquet" (change)="onFileSelected($event)" />
+          @if (form.truthDataFile; as file) {
+            <small>Selected: {{ file.name }} ({{ (file.size / 1024 / 1024).toFixed(2) }} MB)</small>
+          }
+        </label>
+
+        <button type="submit" class="primary" [disabled]="(isSubmitting$ | async) ?? false">
+          {{ (isSubmitting$ | async) ? 'Submitting…' : 'Start finetuning' }}
+        </button>
+
+        <app-status-banner [message]="statusMessage$ | async" [isError]="(statusError$ | async) ?? false" />
+      </form>
+
+      @if (models$ | async; as models) {
+        <app-model-list [models]="models" [activeModelId]="form.selectedModelId" />
+      }
+    </div>
+  </section>
+}

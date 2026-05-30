@@ -1,0 +1,43 @@
+import { createSelector } from '@ngrx/store';
+
+import { selectModelEntities } from '../models/models.selectors';
+import {
+  selectDeploymentTarget,
+  selectInferencingState,
+  selectSelectedModelId,
+  selectSubmission,
+} from './inferencing.reducer';
+
+export const selectInferencingSelectedModel = createSelector(
+  selectSelectedModelId,
+  selectModelEntities,
+  (modelId, entities) => (modelId ? entities[modelId] ?? null : null),
+);
+
+export const selectInferencingSubmitting = createSelector(selectSubmission, (submission) => submission.loading);
+
+export const selectInferencingStatusMessage = createSelector(selectSubmission, (submission) => {
+  if (submission.error) {
+    return submission.error;
+  }
+
+  if (submission.successMessage && submission.lastJobId) {
+    return `${submission.successMessage} Job ID: ${submission.lastJobId}`;
+  }
+
+  return submission.successMessage;
+});
+
+export const selectInferencingStatusError = createSelector(selectSubmission, (submission) => !!submission.error);
+
+export const selectInferencingForm = createSelector(selectInferencingState, (state) => ({
+  selectedModelId: state.selectedModelId,
+  deploymentTarget: state.deploymentTarget,
+}));
+
+export const selectInferencingNeedsDefaultModel = createSelector(
+  selectInferencingState,
+  (state) => !state.selectedModelId,
+);
+
+export { selectDeploymentTarget };
