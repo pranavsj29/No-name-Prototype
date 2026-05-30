@@ -1,0 +1,14 @@
+<div
+  class="model-card"
+  [class.teacher]="variant() === 'teacher'"
+  [class.student]="variant() === 'student'"
+  [class.format-gguf]="model().format === 'gguf'"
+  [class.format-plain]="model().format === 'plain'"
+>
+  <div class="model-card-header">
+    <strong>{{ model().name }}</strong>
+    <span class="badge" [class]="'badge-' + model().format">{{ formatLabel(model().format) }}</span>
+  </div>
+  <p>{{ model().description }}</p>
+  <span class="meta">{{ formatLabel(model().format) }} · {{ model().size }}</span>
+</div>

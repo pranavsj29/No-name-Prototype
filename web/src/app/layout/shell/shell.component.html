@@ -1,0 +1,47 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">NN</span>
+      <div>
+        <strong>Model Lifecycle</strong>
+        <span>GGUF &amp; plain model console</span>
+      </div>
+    </div>
+
+    <nav aria-label="Workflow navigation">
+      @for (item of navItems; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active">
+          <span class="step">{{ item.step }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <p class="footer-label">Backend</p>
+      <ul>
+        <li>Agent</li>
+        <li>Terraform → Azure</li>
+        <li>Docker Compose</li>
+        <li>Python Docker</li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div>
+        <p class="topbar-eyebrow">Frontend</p>
+        <h1>AI Model Operations</h1>
+      </div>
+      <div class="format-badges">
+        <span class="format-badge gguf">gguf</span>
+        <span class="format-badge plain">plain</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

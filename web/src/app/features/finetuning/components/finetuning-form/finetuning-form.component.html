@@ -1,0 +1,51 @@
+@if (form$ | async; as form) {
+  <section class="page">
+    <app-page-header
+      eyebrow="1. Finetuning"
+      title="Finetuning"
+      subtitle="Choose a GGUF or plain base model and supply truth data as text, JSON, or XML for the Python Docker worker."
+    />
+
+    <app-format-filter />
+
+    <div class="page-grid">
+      <form class="panel" (ngSubmit)="submit()">
+        <h2>Configuration</h2>
+
+        @if (models$ | async; as models) {
+          <app-model-selector
+            label="Model"
+            name="model"
+            [models]="models"
+            [selectedId]="form.selectedModelId"
+            (selectedIdChange)="onModelChange($event)"
+          />
+        }
+
+        @if (selectedModel$ | async; as model) {
+          <app-model-card [model]="model" />
+        }
+
+        <app-truth-data-input
+          inputNamePrefix="finetuning"
+          [truthDataPath]="form.truthDataPath"
+          [truthDataFile]="form.truthDataFile"
+          [truthDataFormat]="truthDataFormat$ | async"
+          [truthDataError]="truthDataError$ | async"
+          (pathChange)="onTruthDataPathChange($event)"
+          (fileSelected)="onTruthDataFileSelected($event)"
+        />
+
+        <button type="submit" class="primary" [disabled]="(isSubmitting$ | async) ?? false">
+          {{ (isSubmitting$ | async) ? 'Submitting…' : 'Start finetuning' }}
+        </button>
+
+        <app-status-banner [message]="statusMessage$ | async" [isError]="(statusError$ | async) ?? false" />
+      </form>
+
+      @if (models$ | async; as models) {
+        <app-model-list [models]="models" [activeModelId]="form.selectedModelId" />
+      }
+    </div>
+  </section>
+}

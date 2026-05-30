@@ -1,0 +1,76 @@
+@if (form$ | async; as form) {
+  <section class="page">
+    <app-page-header
+      eyebrow="2. Distillation"
+      title="Distillation"
+      subtitle="Pair teacher and student models and supply truth data as text, JSON, or XML to guide knowledge transfer."
+    />
+
+    <app-format-filter />
+
+    <form class="panel distillation-form" (ngSubmit)="submit()">
+      <div class="distillation-grid">
+        <div class="role-column">
+          <h2>Teacher model</h2>
+          <p class="hint">Large-capacity model that provides supervision signals.</p>
+
+          @if (models$ | async; as models) {
+            <app-model-selector
+              label="Teacher model list"
+              name="teacher"
+              [models]="models"
+              [selectedId]="form.teacherModelId"
+              [showFormat]="false"
+              (selectedIdChange)="onTeacherChange($event)"
+            />
+          }
+
+          @if (teacherModel$ | async; as teacher) {
+            <app-model-card [model]="teacher" variant="teacher" />
+          }
+        </div>
+
+        <div class="flow-indicator" aria-hidden="true">
+          <span class="arrow">⇄</span>
+          <span class="flow-label">Knowledge transfer</span>
+        </div>
+
+        <div class="role-column">
+          <h2>Student model</h2>
+          <p class="hint">Smaller model that learns from the teacher output distribution.</p>
+
+          @if (models$ | async; as models) {
+            <app-model-selector
+              label="Student model list"
+              name="student"
+              [models]="models"
+              [selectedId]="form.studentModelId"
+              [showFormat]="false"
+              (selectedIdChange)="onStudentChange($event)"
+            />
+          }
+
+          @if (studentModel$ | async; as student) {
+            <app-model-card [model]="student" variant="student" />
+          }
+        </div>
+      </div>
+
+      <app-truth-data-input
+        inputNamePrefix="distillation"
+        [truthDataPath]="form.truthDataPath"
+        [truthDataFile]="form.truthDataFile"
+        [truthDataFormat]="truthDataFormat$ | async"
+        [truthDataError]="truthDataError$ | async"
+        (pathChange)="onTruthDataPathChange($event)"
+        (fileSelected)="onTruthDataFileSelected($event)"
+      />
+
+      <button type="submit" class="primary" [disabled]="(isSubmitting$ | async) ?? false">
+        {{ (isSubmitting$ | async) ? 'Submitting…' : 'Start distillation' }}
+      </button>
+
+      <app-status-banner [message]="statusMessage$ | async" [isError]="(statusError$ | async) ?? false" />
+    </form>
+  </section>
+}

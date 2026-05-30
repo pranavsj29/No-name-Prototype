@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: model_lifecycle
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      MODELS_SERVICE_URL: http://models:8001
+      UPLOADS_SERVICE_URL: http://uploads:8002
+      JOBS_SERVICE_URL: http://jobs:8003
+      CORS_ORIGINS: http://localhost:4200
+    depends_on:
+      - models
+      - uploads
+      - jobs
+
+  models:
+    build:
+      context: .
+      dockerfile: services/models/Dockerfile
+    expose:
+      - "8001"
+
+  uploads:
+    build:
+      context: .
+      dockerfile: services/uploads/Dockerfile
+    expose:
+      - "8002"
+    environment:
+      STORAGE_PATH: /app/storage
+    volumes:
+      - model_lifecycle_storage:/app/storage
+
+  jobs:
+    build:
+      context: .
+      dockerfile: services/jobs/Dockerfile
+    expose:
+      - "8003"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/model_lifecycle
+      REDIS_URL: redis://redis:6379/0
+      DEFAULT_CLIENT_ID: default-client
+      ORCHESTRATOR_TASK_NAME: orchestrator.run_job_pipeline
+      ORCHESTRATOR_QUEUE: orchestrator
+    depends_on:
+      - postgres
+      - redis
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JOBS_SERVICE_URL: http://jobs:8003
+      TERRAFORM_ENABLED: "false"
+      TERRAFORM_ROOT: /app/terraform
+      WORKLOAD_MODE: docker
+      STORAGE_PATH: /app/storage
+      STORAGE_VOLUME_NAME: model-lifecycle-storage
+      WORKLOADS_OUTPUT_PATH: /app/storage/workloads
+      FINETUNING_IMAGE: model-lifecycle-finetuning:latest
+      DISTILLATION_IMAGE: model-lifecycle-distillation:latest
+      INFERENCING_IMAGE: model-lifecycle-inferencing:latest
+    volumes:
+      - model_lifecycle_storage:/app/storage
+      - ./terraform:/app/terraform
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - redis
+      - jobs
+
+  finetuning-worker:
+    profiles: ["workloads"]
+    build:
+      context: .
+      dockerfile: workloads/finetuning/Dockerfile
+    image: model-lifecycle-finetuning:latest
+
+  distillation-worker:
+    profiles: ["workloads"]
+    build:
+      context: .
+      dockerfile: workloads/distillation/Dockerfile
+    image: model-lifecycle-distillation:latest
+
+  inferencing-worker:
+    profiles: ["workloads"]
+    build:
+      context: .
+      dockerfile: workloads/inferencing/Dockerfile
+    image: model-lifecycle-inferencing:latest
+
+volumes:
+  postgres_data:
+  model_lifecycle_storage:
+    name: model-lifecycle-storage
