@@ -1,12 +1,15 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 
-import { DeploymentTarget, initialRequestStatus } from '../../core/models/model.types';
+import { DeploymentTarget, initialRequestStatus, TruthDataFileMeta } from '../../core/models/model.types';
 import { InferencingActions } from './inferencing.actions';
 
 export interface InferencingState {
   initialized: boolean;
   selectedModelId: string;
   deploymentTarget: DeploymentTarget;
+  truthDataPath: string;
+  truthDataFile: TruthDataFileMeta | null;
+  truthDataError: string | null;
   submission: ReturnType<typeof initialRequestStatus>;
 }
 
@@ -14,6 +17,9 @@ export const initialInferencingState: InferencingState = {
   initialized: false,
   selectedModelId: '',
   deploymentTarget: 'azure',
+  truthDataPath: '',
+  truthDataFile: null,
+  truthDataError: null,
   submission: initialRequestStatus(),
 };
 
@@ -29,6 +35,20 @@ export const inferencingFeature = createFeature({
     on(InferencingActions.setDeploymentTarget, (state, { target }) => ({
       ...state,
       deploymentTarget: target,
+    })),
+    on(InferencingActions.setTruthDataPath, (state, { truthDataPath }) => ({
+      ...state,
+      truthDataPath,
+      truthDataFile: null,
+    })),
+    on(InferencingActions.setTruthDataFile, (state, { file }) => ({
+      ...state,
+      truthDataFile: file,
+      truthDataPath: file?.name ?? state.truthDataPath,
+    })),
+    on(InferencingActions.setTruthDataError, (state, { error }) => ({
+      ...state,
+      truthDataError: error,
     })),
     on(InferencingActions.submitDeployment, (state) => ({
       ...state,

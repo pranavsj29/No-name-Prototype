@@ -1,0 +1,52 @@
+<div class="truth-data-section">
+  <div class="truth-data-header">
+    <h3>Truth data</h3>
+    <p class="hint">{{ truthDataFormatHint }}</p>
+  </div>
+
+  <div class="truth-format-tags" aria-hidden="true">
+    <span class="truth-format-tag text">Text (.txt)</span>
+    <span class="truth-format-tag json">JSON (.json, .jsonl)</span>
+    <span class="truth-format-tag xml">XML (.xml)</span>
+  </div>
+
+  <label class="field">
+    <span>Truth data path</span>
+    <input
+      type="text"
+      placeholder="/data/training/truth-dataset.json"
+      [ngModel]="truthDataPath()"
+      (ngModelChange)="pathChange.emit($event)"
+      [name]="inputNamePrefix() + 'DataPath'"
+      [class.invalid]="truthDataError() !== null"
+    />
+    <small>Examples: /data/train.txt, /data/labels.json, /data/corpus.xml</small>
+  </label>
+
+  <label class="field file-field">
+    <span>Upload truth data</span>
+    <input
+      type="file"
+      [accept]="truthDataAccept"
+      (change)="onFileSelected($event)"
+      [class.invalid]="truthDataError() !== null"
+    />
+    @if (truthDataFile(); as file) {
+      <small>
+        Selected: {{ file.name }} ({{ (file.size / 1024 / 1024).toFixed(2) }} MB)
+        · {{ formatLabel(file.format) }}
+      </small>
+    }
+  </label>
+
+  @if (truthDataFormat(); as truthFormat) {
+    <p class="truth-detected">
+      Detected format:
+      <span class="truth-format-tag" [class]="truthFormat">{{ formatLabel(truthFormat) }}</span>
+    </p>
+  }
+
+  @if (truthDataError(); as truthError) {
+    <p class="field-error">{{ truthError }}</p>
+  }
+</div>

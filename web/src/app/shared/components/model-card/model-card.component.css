@@ -5,6 +5,16 @@
   border: 1px solid rgba(56, 189, 248, 0.2);
 }
 
+.model-card.format-gguf:not(.teacher):not(.student) {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.model-card.format-plain:not(.teacher):not(.student) {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.25);
+}
+
 .model-card.teacher {
   border-color: rgba(167, 139, 250, 0.35);
   background: rgba(167, 139, 250, 0.08);

@@ -9,6 +9,7 @@ export const FinetuningActions = createActionGroup({
     'Set Selected Model Id': props<{ modelId: string }>(),
     'Set Truth Data Path': props<{ truthDataPath: string }>(),
     'Set Truth Data File': props<{ file: TruthDataFileMeta | null }>(),
+    'Set Truth Data Error': props<{ error: string | null }>(),
     'Submit Job': emptyProps(),
     'Submit Job Success': props<{ message: string; jobId: string }>(),
     'Submit Job Failure': props<{ error: string }>(),

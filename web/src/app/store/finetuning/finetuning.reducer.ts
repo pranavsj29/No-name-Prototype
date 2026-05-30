@@ -8,6 +8,7 @@ export interface FinetuningState {
   selectedModelId: string;
   truthDataPath: string;
   truthDataFile: TruthDataFileMeta | null;
+  truthDataError: string | null;
   submission: ReturnType<typeof initialRequestStatus>;
 }
 
@@ -16,6 +17,7 @@ export const initialFinetuningState: FinetuningState = {
   selectedModelId: '',
   truthDataPath: '',
   truthDataFile: null,
+  truthDataError: null,
   submission: initialRequestStatus(),
 };
 
@@ -31,11 +33,16 @@ export const finetuningFeature = createFeature({
     on(FinetuningActions.setTruthDataPath, (state, { truthDataPath }) => ({
       ...state,
       truthDataPath,
+      truthDataFile: null,
     })),
     on(FinetuningActions.setTruthDataFile, (state, { file }) => ({
       ...state,
       truthDataFile: file,
       truthDataPath: file?.name ?? state.truthDataPath,
+    })),
+    on(FinetuningActions.setTruthDataError, (state, { error }) => ({
+      ...state,
+      truthDataError: error,
     })),
     on(FinetuningActions.submitJob, (state) => ({
       ...state,

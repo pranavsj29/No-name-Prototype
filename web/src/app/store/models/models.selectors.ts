@@ -1,5 +1,6 @@
 import { createSelector } from '@ngrx/store';
 
+import { matchesFormatFilter } from '../../core/utils/model-format';
 import { modelsAdapter, selectModelsState } from './models.reducer';
 
 export const {
@@ -13,6 +14,18 @@ export const selectModelsLoaded = createSelector(selectModelsState, (state) => s
 export const selectModelsLoading = createSelector(selectModelsState, (state) => state.loading);
 
 export const selectModelsError = createSelector(selectModelsState, (state) => state.error);
+
+export const selectFormatFilter = createSelector(selectModelsState, (state) => state.formatFilter);
+
+export const selectFilteredModels = createSelector(selectAllModels, selectFormatFilter, (models, formatFilter) =>
+  models.filter((model) => matchesFormatFilter(model.format, formatFilter)),
+);
+
+export const selectModelFormatCounts = createSelector(selectAllModels, (models) => ({
+  all: models.length,
+  gguf: models.filter((model) => model.format === 'gguf').length,
+  plain: models.filter((model) => model.format === 'plain').length,
+}));
 
 export const selectModelById = (modelId: string) =>
   createSelector(selectModelEntities, (entities) => entities[modelId] ?? null);

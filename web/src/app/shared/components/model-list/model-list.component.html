@@ -3,10 +3,15 @@
   <p class="hint">{{ hint() }}</p>
   <ul class="model-list">
     @for (model of models(); track model.id) {
-      <li [class.active]="model.id === activeModelId()">
-        <strong>{{ model.name }}</strong>
-        <span>{{ model.format }} · {{ model.size }}</span>
+      <li [class.active]="model.id === activeModelId()" [class]="'format-' + model.format">
+        <div class="model-list-row">
+          <strong>{{ model.name }}</strong>
+          <span class="badge" [class]="'badge-' + model.format">{{ formatLabel(model.format) }}</span>
+        </div>
+        <span>{{ model.size }}</span>
       </li>
+    } @empty {
+      <li class="empty">No models match the selected format filter.</li>
     }
   </ul>
 </aside>

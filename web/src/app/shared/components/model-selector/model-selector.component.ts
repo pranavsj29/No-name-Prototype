@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ModelInfo } from '../../../core/models/model.types';
+import { modelFormatLabel } from '../../../core/utils/model-format';
 
 @Component({
   selector: 'app-model-selector',
@@ -27,6 +28,6 @@ export class ModelSelectorComponent {
   readonly selectedIdChange = output<string>();
 
   optionLabel(model: ModelInfo): string {
-    return this.showFormat() ? `${model.name} (${model.format})` : model.name;
+    return this.showFormat() ? `${model.name} (${modelFormatLabel(model.format)})` : model.name;
   }
 }

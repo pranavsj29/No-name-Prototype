@@ -3,8 +3,10 @@
     <app-page-header
       eyebrow="3. Inferencing"
       title="Inferencing & Deployment"
-      subtitle="Deploy a trained GGUF model through the agent to Azure or local Docker Compose."
+      subtitle="Deploy a trained model with truth data as text, JSON, or XML through the agent to Azure or local Docker Compose."
     />
+
+    <app-format-filter />
 
     <div class="page-grid">
       <form class="panel" (ngSubmit)="submit()">
@@ -23,6 +25,16 @@
         @if (selectedModel$ | async; as model) {
           <app-model-card [model]="model" />
         }
+
+        <app-truth-data-input
+          inputNamePrefix="inferencing"
+          [truthDataPath]="form.truthDataPath"
+          [truthDataFile]="form.truthDataFile"
+          [truthDataFormat]="truthDataFormat$ | async"
+          [truthDataError]="truthDataError$ | async"
+          (pathChange)="onTruthDataPathChange($event)"
+          (fileSelected)="onTruthDataFileSelected($event)"
+        />
 
         <fieldset class="target-group">
           <legend>Deployment target</legend>

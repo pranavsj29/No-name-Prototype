@@ -1,6 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
-import { ModelInfo } from '../../core/models/model.types';
+import { ModelFormatFilter, ModelInfo } from '../../core/models/model.types';
 
 export const ModelsActions = createActionGroup({
   source: 'Models',
@@ -8,5 +8,6 @@ export const ModelsActions = createActionGroup({
     'Load Models': emptyProps(),
     'Load Models Success': props<{ models: ModelInfo[] }>(),
     'Load Models Failure': props<{ error: string }>(),
+    'Set Format Filter': props<{ formatFilter: ModelFormatFilter }>(),
   },
 });

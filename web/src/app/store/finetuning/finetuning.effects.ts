@@ -5,6 +5,11 @@ import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
 
 import { FinetuningFileStore } from '../../core/services/finetuning-file.store';
 import { ModelApiService } from '../../core/services/model-api.service';
+import {
+  detectTruthDataFormat,
+  isSupportedTruthDataSource,
+  TRUTH_DATA_UNSUPPORTED_MESSAGE,
+} from '../../core/utils/truth-data';
 import { ModelsActions } from '../models/models.actions';
 import { selectDefaultFinetuningModelId } from '../models/models.selectors';
 import { FinetuningActions } from './finetuning.actions';
@@ -35,7 +40,10 @@ export class FinetuningEffects {
       ofType(FinetuningActions.submitJob),
       withLatestFrom(this.store.select(selectFinetuningForm)),
       switchMap(([, form]) => {
-        const hasData = form.truthDataFile || form.truthDataPath.trim();
+        const trimmedPath = form.truthDataPath.trim();
+        const hasData = form.truthDataFile || trimmedPath;
+        const truthDataFormat =
+          form.truthDataFile?.format ?? (trimmedPath ? detectTruthDataFormat(trimmedPath) : null);
 
         if (!form.selectedModelId) {
           return of(FinetuningActions.submitJobFailure({ error: 'Select a model to finetune.' }));
@@ -47,11 +55,16 @@ export class FinetuningEffects {
           );
         }
 
+        if (!truthDataFormat || (trimmedPath && !isSupportedTruthDataSource(trimmedPath))) {
+          return of(FinetuningActions.submitJobFailure({ error: TRUTH_DATA_UNSUPPORTED_MESSAGE }));
+        }
+
         return this.modelApi
           .submitFinetuning({
             modelId: form.selectedModelId,
-            truthDataPath: form.truthDataPath.trim(),
+            truthDataPath: trimmedPath,
             truthDataFile: this.fileStore.consumeFile(),
+            truthDataFormat,
           })
           .pipe(
             map((result) =>

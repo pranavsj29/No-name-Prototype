@@ -1,0 +1,17 @@
+@if (formatCounts$ | async; as counts) {
+  <div class="format-filter" role="group" aria-label="Filter models by format">
+    @for (filter of filters; track filter.value) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.active]="(formatFilter$ | async) === filter.value"
+        [class.gguf]="filter.value === 'gguf'"
+        [class.plain]="filter.value === 'plain'"
+        (click)="setFilter(filter.value)"
+      >
+        {{ filter.label }}
+        <span class="count">{{ countFor(filter.value, counts) }}</span>
+      </button>
+    }
+  </div>
+}

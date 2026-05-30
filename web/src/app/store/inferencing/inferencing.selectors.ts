@@ -1,5 +1,6 @@
 import { createSelector } from '@ngrx/store';
 
+import { detectTruthDataFormat } from '../../core/utils/truth-data';
 import { selectModelEntities } from '../models/models.selectors';
 import {
   selectDeploymentTarget,
@@ -33,7 +34,23 @@ export const selectInferencingStatusError = createSelector(selectSubmission, (su
 export const selectInferencingForm = createSelector(selectInferencingState, (state) => ({
   selectedModelId: state.selectedModelId,
   deploymentTarget: state.deploymentTarget,
+  truthDataPath: state.truthDataPath,
+  truthDataFile: state.truthDataFile,
 }));
+
+export const selectInferencingTruthDataError = createSelector(
+  selectInferencingState,
+  (state) => state.truthDataError,
+);
+
+export const selectInferencingTruthDataFormat = createSelector(selectInferencingForm, (form) => {
+  if (form.truthDataFile) {
+    return form.truthDataFile.format;
+  }
+
+  const trimmedPath = form.truthDataPath.trim();
+  return trimmedPath ? detectTruthDataFormat(trimmedPath) : null;
+});
 
 export const selectInferencingNeedsDefaultModel = createSelector(
   selectInferencingState,

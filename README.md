@@ -1,119 +1,141 @@
 # No name Prototype
 
-Early-stage prototype for managing the AI model lifecycle: **finetuning**, **distillation**, and **inferencing/deployment**. The frontend dashboard lives in the `web` folder (Angular + NgRx).
-
-## Prerequisites
-
-- [Node.js](https://nodejs.org/) 20+ (LTS recommended; tested with Node 22.x / 26.x)
-- npm (bundled with Node.js)
-
-Check your versions:
-
-```bash
-node -v
-npm -v
-```
-
-## Project structure
+Monorepo for the AI model lifecycle platform: **finetuning**, **targeted distillation**, and **inferencing/deployment** for GGUF and plain models.
 
 ```
-web/
-├── src/app/
-│   ├── core/          # Types, API services, constants
-│   ├── store/         # NgRx state (models, finetuning, distillation, inferencing)
-│   ├── shared/        # Reusable UI components
-│   ├── layout/        # App shell and navigation
-│   └── features/      # Finetuning, distillation, inferencing pages
-├── public/            # Static assets (favicon)
-└── package.json
+No name Prototype/
+├── web/       # Angular 21 dashboard
+└── backend/   # Microservices + Docker workload scripts
 ```
 
-## Setup
+## Will it work?
 
-1. Clone the repository:
+**Yes**, with Docker Desktop running on your machine. The stack is wired end-to-end:
 
-```bash
-git clone <repository-url>
-cd "No name Prototype"
+1. Frontend submits jobs to the API gateway (`:8000/api`)
+2. Jobs service persists the job and enqueues a Celery task
+3. Orchestrator provisions a cluster (Terraform **stub** by default), runs the matching **Docker workload**, then tears down
+4. Job status moves: `queued → provisioning → running → tearing_down → completed`
+
+This is a **prototype**: workloads simulate training/deployment (they read truth data and write a `manifest.json`). Terraform runs in stub mode unless you enable real provisioning. No GPU or real model weights are required.
+
+### Prerequisites
+
+| Tool | Version | Required for |
+|------|---------|--------------|
+| Docker Desktop | Latest | Backend (recommended) |
+| Node.js | 20+ | Frontend |
+| npm | 9+ | Frontend |
+
+Docker Desktop must be **running** before you start the backend. The orchestrator uses the Docker socket to launch workload containers.
+
+## Quick start
+
+### 1. Backend
+
+One command builds workload images and starts all services:
+
+```powershell
+cd backend
+docker compose --profile workloads up --build
 ```
 
-2. Install dependencies:
+Or as two steps:
 
-```bash
+```powershell
+cd backend
+.\scripts\build-workloads.ps1
+docker compose up --build
+```
+
+Wait until all containers are healthy, then open:
+
+- Gateway docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Health check: [http://localhost:8000/api/health](http://localhost:8000/api/health)
+
+Expected health response — all services `"ok"`:
+
+```json
+{
+  "status": "ok",
+  "gateway": "api-gateway",
+  "services": { "models": "ok", "uploads": "ok", "jobs": "ok" }
+}
+```
+
+### 2. Frontend
+
+```powershell
 cd web
 npm install
-```
-
-## Run the dashboard
-
-From the `web` directory:
-
-```bash
 npm start
 ```
 
-Then open [http://localhost:4200/](http://localhost:4200/) in your browser.
+Dashboard: [http://localhost:4200/](http://localhost:4200/)
 
-The app redirects to **Finetuning** by default. Use the sidebar to switch between:
+The frontend calls `http://localhost:8000/api` (see `web/src/app/core/config/api.config.ts`).
 
-| Route | Page |
-|-------|------|
-| `/finetuning` | Select a model and provide truth data |
-| `/distillation` | Choose teacher and student models |
-| `/inferencing` | Deploy a model to Azure or local Docker Compose |
+### 3. Run a job
 
-Press `Ctrl+C` in the terminal to stop the dev server.
+1. Open **Finetuning**, **Distillation**, or **Inferencing**
+2. Select model(s)
+3. Upload a truth-data file (`.txt`, `.json`, `.jsonl`, or `.xml`) or enter a path
+4. Submit — you should get a job ID and success message
 
-## Other commands
+Inspect the workload output:
 
-All commands are run from the `web` directory.
-
-| Command | Description |
-|---------|-------------|
-| `npm start` | Start the development server on port 4200 |
-| `npm run build` | Production build → output in `web/dist/web` |
-| `npm run watch` | Development build with file watching |
-| `npm test` | Run unit tests (Vitest) |
-
-### Production build and preview
-
-```bash
-npm run build
+```powershell
+docker compose exec uploads ls /app/storage/workloads
 ```
 
-Serve the built files locally with any static file server, for example:
+Each completed job writes `manifest.json` under `/app/storage/workloads/{client_id}/{job_id}/`.
 
-```bash
-npx serve dist/web
+## Architecture
+
+```
+Angular (web :4200)
+      │
+      ▼ HTTP
+API Gateway (:8000)
+      ├── Models (:8001)     — GGUF / plain catalog
+      ├── Uploads (:8002)    — truth-data files
+      └── Jobs (:8003)       — PostgreSQL + Redis enqueue
+                │
+                ▼
+         Orchestrator (Celery)
+                │
+                ├── Terraform stub (training / inferencing clusters)
+                └── Docker workloads
+                      ├── model-lifecycle-finetuning
+                      ├── model-lifecycle-distillation
+                      └── model-lifecycle-inferencing
 ```
 
 ## Troubleshooting
 
-**Port 4200 already in use**
+| Problem | Fix |
+|---------|-----|
+| `Workload image not found` | Run `.\scripts\build-workloads.ps1` or `docker compose --profile workloads build` |
+| Jobs stay `queued` | Check orchestrator logs: `docker compose logs orchestrator` |
+| Jobs fail with `Docker is unavailable` | Ensure Docker Desktop is running; orchestrator needs `/var/run/docker.sock` |
+| `api/health` shows a service `down` | `docker compose ps` — wait for postgres/redis, then restart: `docker compose up -d` |
+| CORS errors in browser | Gateway must allow `http://localhost:4200` (default in compose) |
+| Skip Docker workloads | Set `WORKLOAD_MODE=stub` on the orchestrator service |
 
-```bash
-npx ng serve --port 4201
-```
+## Common commands
 
-**Dependencies out of sync after pulling changes**
+| Area | Command | Description |
+|------|---------|-------------|
+| Backend | `cd backend; docker compose --profile workloads up --build` | Full stack |
+| Backend | `docker compose logs -f orchestrator` | Watch job pipeline |
+| Backend | `docker compose exec uploads ls /app/storage/workloads` | List job outputs |
+| Frontend | `cd web; npm start` | Dev server on :4200 |
+| Frontend | `cd web; npm run build` | Production build |
 
-```bash
-cd web
-rm -rf node_modules
-npm install
-```
+## Project docs
 
-**Windows PowerShell:** use `;` instead of `&&` to chain commands:
-
-```powershell
-cd web; npm install; npm start
-```
-
-## Tech stack
-
-- Angular 21 (standalone components, lazy-loaded routes)
-- NgRx Store, Effects, Entity (Redux-style state management)
-- TypeScript 5.9
+- Backend details: [backend/README.md](backend/README.md)
+- Workload scripts: [backend/workloads/README.md](backend/workloads/README.md)
 
 ## License
 

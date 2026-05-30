@@ -113,10 +113,18 @@ body {
 .badge {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: rgba(251, 191, 36, 0.12);
-  color: var(--accent-amber);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.badge-gguf {
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--accent-amber);
+}
+
+.badge-plain {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--accent-emerald);
 }
 
 button.primary {

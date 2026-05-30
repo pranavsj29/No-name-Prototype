@@ -144,15 +144,29 @@ nav .step {
   font-size: 1.35rem;
 }
 
+.format-badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .format-badge {
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  background: rgba(251, 191, 36, 0.1);
-  color: var(--accent-amber);
   font-size: 0.82rem;
   font-weight: 600;
   text-transform: lowercase;
+}
+
+.format-badge.gguf {
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--accent-amber);
+}
+
+.format-badge.plain {
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--accent-emerald);
 }
 
 .content {

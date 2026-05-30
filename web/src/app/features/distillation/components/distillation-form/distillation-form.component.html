@@ -3,8 +3,10 @@
     <app-page-header
       eyebrow="2. Distillation"
       title="Distillation"
-      subtitle="Pair a teacher model with a student model to compress knowledge into a smaller GGUF model."
+      subtitle="Pair teacher and student models and supply truth data as text, JSON, or XML to guide knowledge transfer."
     />
+
+    <app-format-filter />
 
     <form class="panel distillation-form" (ngSubmit)="submit()">
       <div class="distillation-grid">
@@ -53,6 +55,16 @@
           }
         </div>
       </div>
+
+      <app-truth-data-input
+        inputNamePrefix="distillation"
+        [truthDataPath]="form.truthDataPath"
+        [truthDataFile]="form.truthDataFile"
+        [truthDataFormat]="truthDataFormat$ | async"
+        [truthDataError]="truthDataError$ | async"
+        (pathChange)="onTruthDataPathChange($event)"
+        (fileSelected)="onTruthDataFileSelected($event)"
+      />
 
       <button type="submit" class="primary" [disabled]="(isSubmitting$ | async) ?? false">
         {{ (isSubmitting$ | async) ? 'Submitting…' : 'Start distillation' }}

@@ -3,6 +3,11 @@
   gap: 1.25rem;
 }
 
+:host app-format-filter {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
 .distillation-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
